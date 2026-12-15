@@ -1,151 +1,303 @@
-import TerminalBackground from "@/components/TerminalBackground";
+import Image from "next/image";
+import DotField from "@/components/DotField";
+import { ArrowIcon, GithubIcon, LinkedinIcon, MailIcon } from "@/components/Icons";
 
-const EMAIL = "mailto:contato@guilhermecarrion.example"; // ponytail: e-mail provisório, trocar pelo real
+const EMAIL = "guilhermecarrion.dev@gmail.com";
+const LINKEDIN = "https://www.linkedin.com/in/guilherme-carrion018/";
 const GITHUB = "https://github.com/GuilhermeCarrion";
 
-const regras = [
-  ["agendar", "Debita o crédito na mesma transação", "Confere aluno ativo, aula aberta, vaga e pacote com crédito. Sem pacote, a API responde 409."],
-  ["cancelar", "Estorna só com 2h de antecedência", "Devolve o crédito e reativa o pacote esgotado. Em cima da hora, o crédito fica."],
-  ["remarcar", "Leva o mesmo crédito", "Fecha o agendamento antigo e cria o novo sem débito extra."],
-  ["papéis", "RBAC lido do banco a cada pedido", "Admin e gestor cuidam da gestão; professor, de aulas e presença. Revogar vale na hora."],
-  ["academias", "Multi-tenant por academyId", "Cada academia só vê os próprios dados; CPF é único dentro dela."],
-  ["whatsapp", "Fila de jobs com worker", "node-cron a cada minuto, confirmação 12h antes, 3 tentativas. Hoje roda com mock; falta a Cloud API da Meta."],
+const resolve = [
+  ["Menos trabalho repetitivo", "Lembretes, confirmações e relatórios que alguém fazia no braço todo dia viram rotina automática."],
+  ["Dados num lugar só", "Planilha, caderno e conversa de WhatsApp viram um sistema em que a informação não se perde."],
+  ["Regras que não quebram", "Validação no servidor, transações e controle de acesso: o sistema não deixa o erro humano passar."],
+  ["Feito junto com quem usa", "Levantamento, reuniões e testes de aceite com o cliente, do primeiro rascunho até o deploy."],
+];
+
+type Case = {
+  id: string;
+  name: string;
+  kind: string;
+  status: string;
+  live: boolean;
+  img: { src: string; w: number; h: number; alt: string };
+  problem: string;
+  solution: string;
+  results: string[];
+  robust: string[];
+  stack: string[];
+  links: { label: string; href: string }[];
+  note?: string;
+};
+
+const cases: Case[] = [
+  {
+    id: "moven",
+    name: "Moven",
+    kind: "Gestão de academias",
+    status: "SaaS · em produção",
+    live: true,
+    img: { src: "/projetos/moven.webp", w: 1600, h: 680, alt: "Painel do Moven com próxima aula, aulas do dia, alunos ativos, faturamento e mensagens enviadas pelo WhatsApp" },
+    problem: "A academia controlava alunos, aulas e pacotes em planilhas e cadernos, e a recepção confirmava presença aluno por aluno no WhatsApp.",
+    solution: "Agenda, alunos e pacotes de crédito num só sistema. A recorrência do aluno reserva sozinha os próximos 30 dias, e o WhatsApp oficial lembra a aula e pede confirmação 12h antes.",
+    results: [
+      "No ar numa academia de Araçatuba/SP",
+      "Confirmação de presença sem ninguém da equipe ligar",
+      "Crédito e validade calculados pelo sistema, não de cabeça",
+    ],
+    robust: ["Multi-tenant", "Controle de acesso por papel", "Fila de jobs", "Webhooks com HMAC"],
+    stack: ["Next.js", "TypeScript", "Prisma", "PostgreSQL", "WhatsApp Cloud API"],
+    links: [{ label: "appmoven.com.br", href: "https://appmoven.com.br" }],
+    note: "Meu TCC · código privado",
+  },
+  {
+    id: "devlog",
+    name: "DevLog",
+    kind: "Gestão de projetos pessoal",
+    status: "Aberto para todos",
+    live: false,
+    img: { src: "/projetos/devlog.webp", w: 1600, h: 1000, alt: "Home do DevLog com projetos ativos, tasks, sessões e notas" },
+    problem: "Quem estuda e trabalha avança em blocos de horas, perde o fio entre um bloco e outro e, no fim, ainda reescreve tudo no relatório técnico do TCC.",
+    solution: "Tasks, sessões de trabalho e canvas num lugar só, misturando Jira, Scrum e Excalidraw. O relatório técnico é gerado direto das tasks.",
+    results: [
+      "Relatório do TCC em .docx em menos de 1 segundo",
+      "Usado por mim e por colegas da faculdade",
+      "Qualquer pessoa pode criar conta e usar",
+    ],
+    robust: ["Monorepo", "Testes automatizados", "CI no GitHub Actions"],
+    stack: ["NestJS", "Next.js", "Python", "Prisma", "PostgreSQL"],
+    links: [
+      { label: "usar o DevLog", href: "https://dev-log-web-one.vercel.app/" },
+      { label: "código", href: "https://github.com/GuilhermeCarrion/DevLog" },
+    ],
+  },
+];
+
+const automations = [
+  {
+    name: "Clínica Vetta",
+    href: "https://github.com/GuilhermeCarrion/Clinica-Vetta",
+    text: "Agendamento de clínica veterinária por chat. A IA coleta o que falta e recusa datas no passado; a equipe só aprova.",
+    flow: ["chat", "n8n", "IA extrai os dados", "equipe aprova"],
+    stack: "n8n · Groq · Google Sheets · Next.js",
+  },
+  {
+    name: "SQL Terminal Agent",
+    href: "https://github.com/GuilhermeCarrion/SQL-Terminal-Agent",
+    text: "Perguntas em português sobre os dados, com o SQL mostrado antes de rodar. Só leitura: comando de escrita é bloqueado.",
+    flow: ["pergunta", "SQL gerado", "confirmação", "resposta"],
+    stack: "Vercel AI SDK · Groq · Zod · SQLite",
+  },
+  {
+    name: "Blog-AI",
+    href: "https://github.com/GuilhermeCarrion/Blog-AI",
+    text: "Um agente transforma uma ideia em rascunho de post. Nada é publicado sem aprovação humana.",
+    flow: ["ideia", "agente redige", "Zod valida", "humano aprova"],
+    stack: "Mastra · Groq · Zod · PostgreSQL",
+  },
+  {
+    name: "API DevOps",
+    href: "https://github.com/GuilhermeCarrion/API-DevOps",
+    text: "API em Docker e Kubernetes que avisa sozinha no Discord quando cai ou quando a taxa de erro passa de 10%.",
+    flow: ["API", "Prometheus", "Grafana", "alerta"],
+    stack: "Docker · Kubernetes · Prometheus · Grafana",
+  },
+];
+
+const steps = [
+  ["Entender", "Converso com quem usa e vejo o processo acontecer antes de escrever código."],
+  ["Desenhar", "Regras de negócio e dados primeiro; a tela vem depois."],
+  ["Automatizar", "O que se repete vira rotina, e o erro manual sai do caminho."],
+  ["Entregar", "Testes de aceite, deploy e acompanhamento depois que está no ar."],
 ];
 
 const stack = [
-  ["Next.js 16", "App Router e API Routes"],
-  ["React + TypeScript", "Telas e tipos de ponta a ponta"],
-  ["Prisma", "20 migrations no Moven"],
-  ["PostgreSQL", "Neon em produção, Supabase em dev"],
-  ["Zod", "Mesmo schema no front e no back"],
-  ["TanStack Query", "Cache e estado do servidor"],
-  ["React Hook Form", "Formulários com validação"],
-  ["JWT + bcrypt", "Login e sessões"],
+  ["Linguagens", "TypeScript, JavaScript, Python, PHP, Java, SQL"],
+  ["Front e back", "React, Next.js, Angular, Tailwind, Node.js, NestJS, Express, Laravel"],
+  ["Dados", "PostgreSQL, Prisma, Drizzle, Redis, SQLite"],
+  ["IA e automação", "Vercel AI SDK, Mastra, Groq, Zod, n8n, WhatsApp Cloud API"],
+  ["Infra", "Docker, Kubernetes, GitHub Actions, Vercel, Neon, Railway, Prometheus, Grafana"],
 ];
+
+function Social() {
+  return (
+    <>
+      <a className="icon-btn" href={LINKEDIN} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><LinkedinIcon /></a>
+      <a className="icon-btn" href={GITHUB} target="_blank" rel="noopener noreferrer" aria-label="GitHub"><GithubIcon /></a>
+    </>
+  );
+}
 
 export default function Home() {
   return (
     <>
       <header className="nav">
-        <div className="wrap">
-          <a className="logo" href="#topo">gc_</a>
+        <div className="wrap nav__in">
+          <a className="logo" href="#topo" aria-label="Início">gc<span>.</span></a>
           <nav aria-label="Principal">
-            <ul>
-              <li><a href="#projetos">projetos</a></li>
-              <li><a href="#moven">moven</a></li>
-              <li><a href="#stack">stack</a></li>
-              <li><a href="#contato">contato</a></li>
-            </ul>
+            <a href="#projetos">projetos</a>
+            <a href="#processo">como trabalho</a>
+            <a href="#contato">contato</a>
           </nav>
-          <a className="btn" href={EMAIL}>enviar e-mail</a>
         </div>
       </header>
 
       <main id="topo">
+        {/* ---------------- hero: o único momento "chamativo" ---------------- */}
         <section className="hero" aria-labelledby="hero-h">
-          <div className="hero__bg"><TerminalBackground /></div>
-          <div className="hero__text">
-            <p className="prompt"><b>guilherme@carrion</b>:~$ whoami</p>
-            <h1 id="hero-h">Guilherme Carrion<span className="cursor" aria-hidden="true" /></h1>
-            <p className="hero__lead">Desenvolvedor full-stack. Faço sistemas de gestão do banco ao deploy, em Next.js, Prisma e PostgreSQL.</p>
-            <div className="hero__actions">
-              <a className="btn btn--solid" href="#projetos">ver projetos</a>
-              <a className="btn" href={GITHUB}>github</a>
+          <DotField className="hero__dots" />
+          <div className="wrap hero__in">
+            <p className="eyebrow reveal" style={{ "--i": 0 } as React.CSSProperties}>
+              Guilherme Carrion · desenvolvedor full stack
+            </p>
+            <h1 id="hero-h" className="reveal" style={{ "--i": 1 } as React.CSSProperties}>
+              Sistemas que tiram o trabalho repetitivo <em>do seu caminho.</em>
+            </h1>
+            <p className="lead reveal" style={{ "--i": 2 } as React.CSSProperties}>
+              Entendo o problema com quem usa, automatizo o que se repete e entrego do levantamento ao deploy, com regras que
+              continuam de pé quando o sistema cresce.
+            </p>
+            <div className="actions reveal" style={{ "--i": 3 } as React.CSSProperties}>
+              <a className="btn btn--solid" href="#projetos">Ver projetos</a>
+              <a className="btn" href={`mailto:${EMAIL}`}><MailIcon size={16} />Falar comigo</a>
+              <Social />
             </div>
+          </div>
+          <ul className="wrap facts reveal" style={{ "--i": 4 } as React.CSSProperties}>
+            <li><b>3</b> sistemas próprios em produção</li>
+            <li><b>+1 ano</b> em empresa de ERP comercial</li>
+            <li><b>ADS</b> formado em 2026</li>
+          </ul>
+        </section>
+
+        {/* ---------------- o que eu resolvo ---------------- */}
+        <section className="section" aria-labelledby="resolve-h">
+          <div className="wrap">
+            <div className="head">
+              <span className="num">01</span>
+              <h2 id="resolve-h">O que eu <em>resolvo</em></h2>
+            </div>
+            <ol className="pillars">
+              {resolve.map(([t, d], i) => (
+                <li key={t} className="in-view">
+                  <span className="pillars__n">0{i + 1}</span>
+                  <h3>{t}</h3>
+                  <p>{d}</p>
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
 
+        {/* ---------------- projetos: problema → solução → resultado ---------------- */}
         <section className="section" id="projetos" aria-labelledby="projetos-h">
           <div className="wrap">
-            <div className="section__head">
-              <span className="prompt">~$ ls produtos/</span>
-              <h2 id="projetos-h">Produtos</h2>
+            <div className="head">
+              <span className="num">02</span>
+              <h2 id="projetos-h">Projetos <em>no ar</em></h2>
+              <p>Cada um nasceu de um problema real. O que importa é o que mudou depois.</p>
             </div>
-            <div className="projects">
-              <article className="term">
-                <div className="term__bar"><i /><i /><i /><span>~/produtos/moven</span></div>
-                <div className="term__body">
-                  <h3>Moven</h3>
-                  <span className="tag tag--live">no ar · TCC 2026</span>
-                  <p>Sistema de gestão para estúdios de Bungee Fitness: alunos, professores, planos com créditos, agenda de aulas e lembretes por WhatsApp.</p>
-                  <ul className="list">
-                    <li>Arquitetura controller → service → repository</li>
-                    <li>Créditos debitados e estornados em transação</li>
-                    <li>Multi-tenant e controle de acesso por papel</li>
-                  </ul>
-                  <ul className="chips">{["Next.js", "TypeScript", "Prisma", "PostgreSQL", "Zod"].map((t) => <li key={t}>{t}</li>)}</ul>
-                  <div className="links">
-                    <a href="https://appmoven.com.br">appmoven.com.br</a>
-                    <a href="https://github.com/GuilhermeCarrion/Moven">código no github</a>
-                    <a href="#moven">como funciona</a>
+
+            {cases.map((c) => (
+              <article key={c.id} className="case in-view" aria-labelledby={`${c.id}-h`}>
+                <a className="case__shot" href={c.links[0].href} target="_blank" rel="noopener noreferrer" tabIndex={-1}>
+                  <Image src={c.img.src} width={c.img.w} height={c.img.h} alt={c.img.alt} sizes="(max-width: 1200px) 100vw, 1160px" />
+                </a>
+                <div className="case__body">
+                  <div>
+                    <div className="case__top">
+                      <span className={`status${c.live ? " status--live" : ""}`}>{c.status}</span>
+                      <span className="case__kind">{c.kind}</span>
+                    </div>
+                    <h3 id={`${c.id}-h`}>{c.name}</h3>
+                    <dl className="psr">
+                      <div><dt>Problema</dt><dd>{c.problem}</dd></div>
+                      <div><dt>Solução</dt><dd>{c.solution}</dd></div>
+                    </dl>
+                  </div>
+                  <div className="case__side">
+                    <span className="label">Resultado</span>
+                    <ul className="results">
+                      {c.results.map((r) => <li key={r}>{r}</li>)}
+                    </ul>
+                    <p className="robust"><span>Por baixo:</span> {c.robust.join(" · ")}</p>
+                    <ul className="chips">{c.stack.map((s) => <li key={s}>{s}</li>)}</ul>
+                    <div className="case__links">
+                      {c.links.map((l) => (
+                        <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer">{l.label}<ArrowIcon /></a>
+                      ))}
+                      {c.note && <span className="case__note">{c.note}</span>}
+                    </div>
                   </div>
                 </div>
               </article>
-              {/* ponytail: catálogo e devLog sem detalhes até os repositórios chegarem */}
-              {["catalogo", "devlog"].map((p) => (
-                <article className="term" key={p}>
-                  <div className="term__bar"><i /><i /><i /><span>~/produtos/{p}</span></div>
-                  <div className="term__body">
-                    <h3>{p === "devlog" ? "devLog" : "Catálogo"}</h3>
-                    <span className="tag">em breve</span>
-                    <p className="soon">Detalhes chegando.</p>
-                  </div>
-                </article>
+            ))}
+          </div>
+        </section>
+
+        {/* ---------------- automação e IA ---------------- */}
+        <section className="section" aria-labelledby="auto-h">
+          <div className="wrap">
+            <div className="head">
+              <span className="num">03</span>
+              <h2 id="auto-h">Automação e <em>IA aplicada</em></h2>
+              <p>Projetos menores, cada um resolvendo uma tarefa repetitiva de ponta a ponta.</p>
+            </div>
+            <ul className="autos">
+              {automations.map((a) => (
+                <li key={a.name} className="in-view">
+                  <a href={a.href} target="_blank" rel="noopener noreferrer">
+                    <h3>{a.name}<ArrowIcon /></h3>
+                    <p>{a.text}</p>
+                    <ol className="flow" aria-label="Fluxo">
+                      {a.flow.map((f) => <li key={f}>{f}</li>)}
+                    </ol>
+                    <span className="autos__stack">{a.stack}</span>
+                  </a>
+                </li>
               ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="section" id="moven" aria-labelledby="moven-h">
-          <div className="wrap">
-            <div className="section__head">
-              <span className="prompt">~$ moven --regras</span>
-              <h2 id="moven-h">Como o Moven funciona</h2>
-              <p>As regras de negócio ficam no servidor. O front só mostra o resultado.</p>
-            </div>
-            <div className="term">
-              <div className="term__bar"><i /><i /><i /><span>docs/funcionalidades-e-regras.md</span></div>
-              <dl className="term__body output">
-                {regras.map(([cmd, title, detail]) => (
-                  <div key={cmd}>
-                    <dt>{cmd}</dt>
-                    <dd>{title}<small>{detail}</small></dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          </div>
-        </section>
-
-        <section className="section" id="stack" aria-labelledby="stack-h">
-          <div className="wrap">
-            <div className="section__head">
-              <span className="prompt">~$ cat package.json</span>
-              <h2 id="stack-h">Stack</h2>
-            </div>
-            <ul className="stack">
-              {stack.map(([name, note]) => <li key={name}><b>{name}</b><span>{note}</span></li>)}
             </ul>
           </div>
         </section>
 
-        <section className="section contact" id="contato" aria-labelledby="contato-h">
-          <div className="hero__bg"><TerminalBackground brightness={0.3} pageLoadAnimation={false} /></div>
-          <div className="wrap contact__text">
-            <span className="prompt">~$ mail guilherme</span>
-            <h2 id="contato-h">Vamos conversar<span className="cursor" aria-hidden="true" /></h2>
-            <div className="hero__actions">
-              <a className="btn btn--solid" href={EMAIL}>enviar e-mail</a>
-              <a className="btn" href={GITHUB}>github</a>
+        {/* ---------------- como eu trabalho ---------------- */}
+        <section className="section" id="processo" aria-labelledby="processo-h">
+          <div className="wrap">
+            <div className="head">
+              <span className="num">04</span>
+              <h2 id="processo-h">Como eu <em>trabalho</em></h2>
+            </div>
+            <ol className="steps">
+              {steps.map(([t, d]) => (
+                <li key={t} className="in-view"><h3>{t}</h3><p>{d}</p></li>
+              ))}
+            </ol>
+            <dl className="stack">
+              {stack.map(([k, v]) => (
+                <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
+              ))}
+            </dl>
+          </div>
+        </section>
+
+        {/* ---------------- contato ---------------- */}
+        <section className="contact" id="contato" aria-labelledby="contato-h">
+          <div className="wrap">
+            <h2 id="contato-h" className="in-view">Tem um processo que dá pra <em>automatizar?</em></h2>
+            <p className="in-view">
+              Procuro vagas de Desenvolvedor, Engenheiro de Software, AI Engineer e Forward Deployed Engineer.
+            </p>
+            <div className="actions in-view">
+              <a className="btn btn--solid btn--lg" href={`mailto:${EMAIL}`}><MailIcon size={18} />{EMAIL}</a>
+              <Social />
             </div>
           </div>
         </section>
       </main>
 
       <footer className="footer">
-        <div className="wrap">
+        <div className="wrap footer__in">
           <span>© 2026 Guilherme Carrion</span>
-          <span>fundo: Faulty Terminal, React Bits</span>
+          <a href="#topo">voltar ao topo ↑</a>
         </div>
       </footer>
     </>
