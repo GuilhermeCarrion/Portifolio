@@ -3,8 +3,9 @@
 import { useEffect, useRef } from "react";
 
 /*
-  Campo de pontos em canvas 2D: uma grade de quadradinhos que forma "manchas"
-  (como o mapa de pontos do Moven e do DevLog) e acende perto do cursor.
+  Campo de pontos em canvas 2D: uma grade de quadradinhos com um globo estático
+  à direita (a esfera é só o brilho e o tamanho dos pontos) e manchas discretas
+  em volta. Perto do cursor os pontos acendem e se afastam.
 
   Desempenho:
   - pontos agrupados por intensidade: um fill() por nível, não um por ponto;
@@ -44,7 +45,9 @@ export default function DotField({ className }: { className?: string }) {
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let w = 0, h = 0, cols = 0, rows = 0;
-    let base = new Float32Array(0); // intensidade fixa de cada ponto (as manchas)
+    let base = new Float32Array(0); // intensidade fixa de cada ponto (manchas e globo)
+    let size = new Float32Array(0); // lado de cada ponto em repouso
+    let still = new Uint8Array(0); // 1 = ponto do globo, fica parado
     const pointer = { x: -9999, y: -9999, active: false };
     const glow = { x: -9999, y: -9999, k: 0 }; // segue o cursor com suavização
     let raf = 0, visible = true, last = 0, t = 0;
@@ -59,11 +62,45 @@ export default function DotField({ className }: { className?: string }) {
       cols = Math.ceil(w / GAP) + 1;
       rows = Math.ceil(h / GAP) + 1;
       base = new Float32Array(cols * rows);
+      size = new Float32Array(cols * rows).fill(SIZE);
+      still = new Uint8Array(cols * rows);
+
+      // globo: esfera vista de frente, à direita no desktop e atrás do texto no celular
+      const wide = w >= 900;
+      const R = wide ? Math.min(h * 0.36, w * 0.24) : Math.min(w * 0.62, h * 0.34);
+      const gx = wide ? w * 0.76 : w * 0.78;
+      const gy = wide ? h * 0.56 : h * 0.8;
+      const globeDim = wide ? 1 : 0.55;
+
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
-          const n = noise(c * 0.065, r * 0.08) * 0.75 + noise(c * 0.2 + 40, r * 0.2) * 0.25;
-          // abaixo do limiar o ponto quase some: sobram "continentes" de pontos
-          base[r * cols + c] = n > 0.52 ? 0.5 + (n - 0.52) * 2.2 : 0.12;
+          const i = r * cols + c;
+          const x = c * GAP + (r % 2 ? GAP / 2 : 0);
+          const y = r * GAP;
+          const dx = (x - gx) / R, dy = (y - gy) / R;
+          const d2 = dx * dx + dy * dy;
+
+          if (d2 < 1) {
+            const z = Math.sqrt(1 - d2);
+            const lat = Math.asin(-dy); // -pi/2..pi/2
+            const lon = Math.atan2(dx, z) + 0.6; // gira o mapa só uma vez, na montagem
+            // "continentes" em coordenadas da esfera: o ruído curva junto com o globo
+            const land = noise(lon * 2.6 + 9, lat * 2.6 + 3) * 0.7 + noise(lon * 6 + 2, lat * 6) * 0.3;
+            // luz vindo do alto à esquerda
+            const light = Math.max(0, -0.45 * dx - 0.5 * dy + 0.74 * z);
+            const shade = 0.25 + 0.75 * light;
+            let a = land > 0.5 ? (0.62 + (land - 0.5) * 1.6) * shade : 0.1 + 0.22 * shade; // oceano: desenha o disco
+            if (d2 > 0.93) a = Math.max(a, 0.5); // contorno
+            base[i] = Math.min(1, a) * globeDim;
+            size[i] = SIZE * (0.55 + 0.55 * z); // menor perto da borda: dá profundidade
+            still[i] = 1; // o globo não "respira"
+          } else {
+            const n = noise(c * 0.065, r * 0.08) * 0.75 + noise(c * 0.2 + 40, r * 0.2) * 0.25;
+            // fora do globo o campo fica mais discreto, para o globo ser o assunto
+            const fade = Math.min(1, (Math.sqrt(d2) - 1) * 0.6);
+            const a = n > 0.52 ? 0.5 + (n - 0.52) * 2.2 : 0.12;
+            base[i] = a * (0.22 + 0.4 * fade);
+          }
         }
       }
       draw();
@@ -81,9 +118,10 @@ export default function DotField({ className }: { className?: string }) {
         for (let c = 0; c < cols; c++) {
           let x = c * GAP + (r % 2 ? GAP / 2 : 0);
           let y = r * GAP;
-          let a = base[r * cols + c];
-          // onda lenta na diagonal: o campo "respira" sem distrair
-          a *= 0.8 + 0.2 * Math.sin((c + r) * 0.18 - wave);
+          const i = r * cols + c;
+          let a = base[i];
+          // onda lenta na diagonal: o campo "respira" sem distrair (o globo não)
+          if (!still[i]) a *= 0.8 + 0.2 * Math.sin((c + r) * 0.18 - wave);
 
           let near = 0;
           if (k > 0.01) {
@@ -98,7 +136,7 @@ export default function DotField({ className }: { className?: string }) {
             }
           }
 
-          const s = SIZE + near * 2.6;
+          const s = size[i] + near * 2.6;
           if (near > 0.06) {
             const lvl = Math.min(LEVELS - 1, Math.floor(near * LEVELS));
             lit[lvl].push(x - s / 2, y - s / 2, s);
@@ -112,7 +150,7 @@ export default function DotField({ className }: { className?: string }) {
       for (let l = 1; l < LEVELS; l++) {
         const list = neutral[l];
         if (!list.length) continue;
-        ctx.fillStyle = `rgba(242,239,233,${((l / LEVELS) * 0.34).toFixed(3)})`;
+        ctx.fillStyle = `rgba(242,239,233,${(((l / LEVELS) ** 1.3) * 0.8).toFixed(3)})`;
         ctx.beginPath();
         for (let i = 0; i < list.length; i += 3) ctx.rect(list[i], list[i + 1], list[i + 2], list[i + 2]);
         ctx.fill();

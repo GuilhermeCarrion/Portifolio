@@ -1,6 +1,5 @@
 import Image from "next/image";
 import DotField from "@/components/DotField";
-import LocalTime from "@/components/LocalTime";
 import Mark from "@/components/Mark";
 import { ArrowIcon, GithubIcon, LinkedinIcon, MailIcon } from "@/components/Icons";
 
@@ -144,11 +143,11 @@ export default function Home() {
             <a href="#processo">Processo</a>
             <a href="#contato">Contato</a>
           </nav>
-          <p className="nav__status">
-            <span className="pulse" aria-hidden="true" />
-            Disponível para vagas
-            <span className="nav__where" aria-label="Horário em Araçatuba, SP">Araçatuba · <LocalTime /></span>
-          </p>
+          <div className="nav__cta">
+            <a className="nav__icon" href={GITHUB} target="_blank" rel="noopener noreferrer" aria-label="GitHub"><GithubIcon size={17} /></a>
+            <a className="nav__icon" href={LINKEDIN} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><LinkedinIcon size={17} /></a>
+            <a className="btn btn--solid btn--sm" href={`mailto:${EMAIL}`}>Falar comigo</a>
+          </div>
         </div>
       </header>
 
@@ -169,7 +168,6 @@ export default function Home() {
             <div className="actions reveal" style={{ "--i": 4 } as React.CSSProperties}>
               <a className="btn btn--solid" href="#projetos">Ver projetos<ArrowIcon /></a>
               <a className="btn" href={`mailto:${EMAIL}`}><MailIcon size={16} />Falar comigo</a>
-              <Social />
             </div>
           </div>
           <ul className="wrap facts reveal" style={{ "--i": 5 } as React.CSSProperties}>
