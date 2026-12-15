@@ -25,6 +25,9 @@ export default function TerminalBackground(props: FaultyTerminalProps) {
       vignette={0.25}
       clickEffect="glitch"
       scanlineIntensity={0.5}
+      // shader em tela cheia: em telas retina, dpr 2 desenha 4x mais pixels para um efeito
+      // que já é borrado de propósito. Em 1 o visual é igual e a GPU trabalha bem menos.
+      dpr={1}
       aria-hidden="true"
       {...props}
     />

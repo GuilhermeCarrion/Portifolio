@@ -1,7 +1,9 @@
 import TerminalBackground from "@/components/TerminalBackground";
+import { GithubIcon, LinkedinIcon, MailIcon } from "@/components/SocialIcons";
 
 const EMAIL = "mailto:contato@guilhermecarrion.example"; // ponytail: e-mail provisório, trocar pelo real
 const GITHUB = "https://github.com/GuilhermeCarrion";
+const LINKEDIN = "#"; // ponytail: colocar o link do LinkedIn
 
 const regras = [
   ["agendar", "Debita o crédito na mesma transação", "Confere aluno ativo, aula aberta, vaga e pacote com crédito. Sem pacote, a API responde 409."],
@@ -50,8 +52,12 @@ export default function Home() {
             <p className="hero__lead">Desenvolvedor full-stack. Faço sistemas de gestão do banco ao deploy, em Next.js, Prisma e PostgreSQL.</p>
             <div className="hero__actions">
               <a className="btn btn--solid" href="#projetos">ver projetos</a>
-              <a className="btn" href={GITHUB}>github</a>
             </div>
+            <ul className="social" aria-label="Contato">
+              <li><a className="btn" href={GITHUB} target="_blank" rel="noopener noreferrer"><GithubIcon />github</a></li>
+              <li><a className="btn" href={LINKEDIN} target="_blank" rel="noopener noreferrer"><LinkedinIcon />linkedin</a></li>
+              <li><a className="btn" href={EMAIL}><MailIcon />e-mail</a></li>
+            </ul>
           </div>
         </section>
 
