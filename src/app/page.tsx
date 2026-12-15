@@ -1,5 +1,7 @@
 import Image from "next/image";
 import DotField from "@/components/DotField";
+import LocalTime from "@/components/LocalTime";
+import Mark from "@/components/Mark";
 import { ArrowIcon, GithubIcon, LinkedinIcon, MailIcon } from "@/components/Icons";
 
 const EMAIL = "guilhermecarrion.dev@gmail.com";
@@ -130,14 +132,23 @@ function Social() {
 export default function Home() {
   return (
     <>
+      <a className="skip" href="#conteudo">Pular para o conteúdo</a>
       <header className="nav">
         <div className="wrap nav__in">
-          <a className="logo" href="#topo" aria-label="Início">gc<span>.</span></a>
+          <a className="brand" href="#topo" aria-label="Guilherme Carrion, início">
+            <Mark />
+            <span className="brand__name" translate="no">Guilherme Carrion</span>
+          </a>
           <nav aria-label="Principal">
-            <a href="#projetos">projetos</a>
-            <a href="#processo">como trabalho</a>
-            <a href="#contato">contato</a>
+            <a href="#projetos">Projetos</a>
+            <a href="#processo">Processo</a>
+            <a href="#contato">Contato</a>
           </nav>
+          <p className="nav__status">
+            <span className="pulse" aria-hidden="true" />
+            Disponível para vagas
+            <span className="nav__where" aria-label="Horário em Araçatuba, SP">Araçatuba · <LocalTime /></span>
+          </p>
         </div>
       </header>
 
@@ -145,24 +156,23 @@ export default function Home() {
         {/* ---------------- hero: o único momento "chamativo" ---------------- */}
         <section className="hero" aria-labelledby="hero-h">
           <DotField className="hero__dots" />
-          <div className="wrap hero__in">
-            <p className="eyebrow reveal" style={{ "--i": 0 } as React.CSSProperties}>
-              Guilherme Carrion · desenvolvedor full stack
-            </p>
-            <h1 id="hero-h" className="reveal" style={{ "--i": 1 } as React.CSSProperties}>
-              Sistemas que tiram o trabalho repetitivo <em>do seu caminho.</em>
+          <div className="wrap hero__in" id="conteudo">
+            <h1 id="hero-h">
+              <span className="line reveal" style={{ "--i": 0 } as React.CSSProperties}>Sistemas que tiram</span>
+              <span className="line reveal" style={{ "--i": 1 } as React.CSSProperties}>o trabalho repetitivo</span>
+              <span className="line dim reveal" style={{ "--i": 2 } as React.CSSProperties}>do seu caminho.</span>
             </h1>
-            <p className="lead reveal" style={{ "--i": 2 } as React.CSSProperties}>
-              Entendo o problema com quem usa, automatizo o que se repete e entrego do levantamento ao deploy, com regras que
-              continuam de pé quando o sistema cresce.
+            <p className="lead reveal" style={{ "--i": 3 } as React.CSSProperties}>
+              Desenvolvedor full stack. Entendo o problema com quem usa, automatizo o que se repete e entrego do
+              levantamento ao deploy, com regras que continuam de pé quando o sistema cresce.
             </p>
-            <div className="actions reveal" style={{ "--i": 3 } as React.CSSProperties}>
-              <a className="btn btn--solid" href="#projetos">Ver projetos</a>
+            <div className="actions reveal" style={{ "--i": 4 } as React.CSSProperties}>
+              <a className="btn btn--solid" href="#projetos">Ver projetos<ArrowIcon /></a>
               <a className="btn" href={`mailto:${EMAIL}`}><MailIcon size={16} />Falar comigo</a>
               <Social />
             </div>
           </div>
-          <ul className="wrap facts reveal" style={{ "--i": 4 } as React.CSSProperties}>
+          <ul className="wrap facts reveal" style={{ "--i": 5 } as React.CSSProperties}>
             <li><b>3</b> sistemas próprios em produção</li>
             <li><b>+1 ano</b> em empresa de ERP comercial</li>
             <li><b>ADS</b> formado em 2026</li>
@@ -173,8 +183,8 @@ export default function Home() {
         <section className="section" aria-labelledby="resolve-h">
           <div className="wrap">
             <div className="head">
-              <span className="num">01</span>
-              <h2 id="resolve-h">O que eu <em>resolvo</em></h2>
+              <span className="label">O que eu resolvo</span>
+              <h2 id="resolve-h">Menos planilha, menos retrabalho, <span className="dim">menos erro.</span></h2>
             </div>
             <ol className="pillars">
               {resolve.map(([t, d], i) => (
@@ -192,8 +202,8 @@ export default function Home() {
         <section className="section" id="projetos" aria-labelledby="projetos-h">
           <div className="wrap">
             <div className="head">
-              <span className="num">02</span>
-              <h2 id="projetos-h">Projetos <em>no ar</em></h2>
+              <span className="label">Projetos</span>
+              <h2 id="projetos-h">No ar, <span className="dim">com gente usando.</span></h2>
               <p>Cada um nasceu de um problema real. O que importa é o que mudou depois.</p>
             </div>
 
@@ -238,9 +248,9 @@ export default function Home() {
         <section className="section" aria-labelledby="auto-h">
           <div className="wrap">
             <div className="head">
-              <span className="num">03</span>
-              <h2 id="auto-h">Automação e <em>IA aplicada</em></h2>
-              <p>Projetos menores, cada um resolvendo uma tarefa repetitiva de ponta a ponta.</p>
+              <span className="label">Automação e IA</span>
+              <h2 id="auto-h">Tarefas repetitivas, <span className="dim">de ponta a ponta.</span></h2>
+              <p>Projetos menores, cada um automatizando um fluxo inteiro.</p>
             </div>
             <ul className="autos">
               {automations.map((a) => (
@@ -263,8 +273,8 @@ export default function Home() {
         <section className="section" id="processo" aria-labelledby="processo-h">
           <div className="wrap">
             <div className="head">
-              <span className="num">04</span>
-              <h2 id="processo-h">Como eu <em>trabalho</em></h2>
+              <span className="label">Processo</span>
+              <h2 id="processo-h">Do problema <span className="dim">ao deploy.</span></h2>
             </div>
             <ol className="steps">
               {steps.map(([t, d]) => (
@@ -282,7 +292,7 @@ export default function Home() {
         {/* ---------------- contato ---------------- */}
         <section className="contact" id="contato" aria-labelledby="contato-h">
           <div className="wrap">
-            <h2 id="contato-h" className="in-view">Tem um processo que dá pra <em>automatizar?</em></h2>
+            <h2 id="contato-h" className="in-view">Tem um processo que dá pra <span className="dim">automatizar?</span></h2>
             <p className="in-view">
               Procuro vagas de Desenvolvedor, Engenheiro de Software, AI Engineer e Forward Deployed Engineer.
             </p>
@@ -296,8 +306,8 @@ export default function Home() {
 
       <footer className="footer">
         <div className="wrap footer__in">
-          <span>© 2026 Guilherme Carrion</span>
-          <a href="#topo">voltar ao topo ↑</a>
+          <span className="footer__brand"><Mark size={16} />© 2026 Guilherme Carrion</span>
+          <a href="#topo">Voltar ao topo ↑</a>
         </div>
       </footer>
     </>

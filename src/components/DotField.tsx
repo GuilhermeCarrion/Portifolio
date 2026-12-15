@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 
 /*
   Campo de pontos em canvas 2D: uma grade de quadradinhos que forma "manchas"
-  (como o mapa de pontos do Moven e do DevLog) e acende em âmbar perto do cursor.
+  (como o mapa de pontos do Moven e do DevLog) e acende perto do cursor.
 
   Desempenho:
   - pontos agrupados por intensidade: um fill() por nível, não um por ponto;
@@ -17,7 +17,7 @@ const GAP = 16; // distância entre pontos (px CSS)
 const SIZE = 3; // lado do ponto em repouso
 const RADIUS = 200; // alcance do cursor
 const LEVELS = 12; // níveis de intensidade (= quantidade de fill() por quadro)
-const ACCENT = [255, 138, 61]; // --accent
+const LIT = [242, 239, 233]; // --ink: perto do cursor os pontos só acendem, sem cor
 
 function hash(x: number, y: number) {
   const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
@@ -112,7 +112,7 @@ export default function DotField({ className }: { className?: string }) {
       for (let l = 1; l < LEVELS; l++) {
         const list = neutral[l];
         if (!list.length) continue;
-        ctx.fillStyle = `rgba(236,232,225,${((l / LEVELS) * 0.62).toFixed(3)})`;
+        ctx.fillStyle = `rgba(242,239,233,${((l / LEVELS) * 0.34).toFixed(3)})`;
         ctx.beginPath();
         for (let i = 0; i < list.length; i += 3) ctx.rect(list[i], list[i + 1], list[i + 2], list[i + 2]);
         ctx.fill();
@@ -120,7 +120,7 @@ export default function DotField({ className }: { className?: string }) {
       for (let l = 0; l < LEVELS; l++) {
         const list = lit[l];
         if (!list.length) continue;
-        ctx.fillStyle = `rgba(${ACCENT[0]},${ACCENT[1]},${ACCENT[2]},${(0.35 + (l / LEVELS) * 0.65).toFixed(3)})`;
+        ctx.fillStyle = `rgba(${LIT[0]},${LIT[1]},${LIT[2]},${(0.5 + (l / LEVELS) * 0.5).toFixed(3)})`;
         ctx.beginPath();
         for (let i = 0; i < list.length; i += 3) ctx.rect(list[i], list[i + 1], list[i + 2], list[i + 2]);
         ctx.fill();
