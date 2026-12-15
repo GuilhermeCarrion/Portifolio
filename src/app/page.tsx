@@ -1,6 +1,7 @@
 import Image from "next/image";
 import DotField from "@/components/DotField";
 import Mark from "@/components/Mark";
+import { TechIcon, tech } from "@/components/TechIcons";
 import { ArrowIcon, GithubIcon, LinkedinIcon, MailIcon } from "@/components/Icons";
 
 const EMAIL = "guilhermecarrion.dev@gmail.com";
@@ -146,7 +147,7 @@ export default function Home() {
           <div className="nav__cta">
             <a className="nav__icon" href={GITHUB} target="_blank" rel="noopener noreferrer" aria-label="GitHub"><GithubIcon size={17} /></a>
             <a className="nav__icon" href={LINKEDIN} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><LinkedinIcon size={17} /></a>
-            <a className="btn btn--solid btn--sm" href={`mailto:${EMAIL}`}>Falar comigo</a>
+            <a className="nav__icon nav__icon--solid" href={`mailto:${EMAIL}`} aria-label="Enviar e-mail"><MailIcon size={17} /></a>
           </div>
         </div>
       </header>
@@ -210,31 +211,46 @@ export default function Home() {
                 <a className="case__shot" href={c.links[0].href} target="_blank" rel="noopener noreferrer" tabIndex={-1}>
                   <Image src={c.img.src} width={c.img.w} height={c.img.h} alt={c.img.alt} sizes="(max-width: 1200px) 100vw, 1160px" />
                 </a>
-                <div className="case__body">
+                <div className="case__head">
                   <div>
                     <div className="case__top">
                       <span className={`status${c.live ? " status--live" : ""}`}>{c.status}</span>
                       <span className="case__kind">{c.kind}</span>
                     </div>
                     <h3 id={`${c.id}-h`}>{c.name}</h3>
-                    <dl className="psr">
-                      <div><dt>Problema</dt><dd>{c.problem}</dd></div>
-                      <div><dt>Solução</dt><dd>{c.solution}</dd></div>
-                    </dl>
                   </div>
-                  <div className="case__side">
-                    <span className="label">Resultado</span>
-                    <ul className="results">
-                      {c.results.map((r) => <li key={r}>{r}</li>)}
-                    </ul>
-                    <p className="robust"><span>Por baixo:</span> {c.robust.join(" · ")}</p>
-                    <ul className="chips">{c.stack.map((s) => <li key={s}>{s}</li>)}</ul>
-                    <div className="case__links">
-                      {c.links.map((l) => (
-                        <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer">{l.label}<ArrowIcon /></a>
+                  <div className="case__links">
+                    {c.links.map((l) => (
+                      <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer">{l.label}<ArrowIcon /></a>
+                    ))}
+                    {c.note && <span className="case__note">{c.note}</span>}
+                  </div>
+                </div>
+
+                <dl className="psr">
+                  <div><dt>Problema</dt><dd>{c.problem}</dd></div>
+                  <div><dt>Solução</dt><dd>{c.solution}</dd></div>
+                </dl>
+
+                <div className="case__results">
+                  <span className="label">Resultado</span>
+                  <ul className="results">
+                    {c.results.map((r) => <li key={r}>{r}</li>)}
+                  </ul>
+                </div>
+
+                <div className="case__foot">
+                  <div>
+                    <span className="case__cap">Stack</span>
+                    <ul className="chips">
+                      {c.stack.map((s) => (
+                        <li key={s} style={{ "--c": tech[s]?.color } as React.CSSProperties}><TechIcon name={s} />{s}</li>
                       ))}
-                      {c.note && <span className="case__note">{c.note}</span>}
-                    </div>
+                    </ul>
+                  </div>
+                  <div>
+                    <span className="case__cap">Por baixo</span>
+                    <ul className="robust">{c.robust.map((r) => <li key={r}>{r}</li>)}</ul>
                   </div>
                 </div>
               </article>

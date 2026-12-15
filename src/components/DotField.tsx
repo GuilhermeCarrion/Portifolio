@@ -70,7 +70,7 @@ export default function DotField({ className }: { className?: string }) {
       const R = wide ? Math.min(h * 0.36, w * 0.24) : Math.min(w * 0.62, h * 0.34);
       const gx = wide ? w * 0.76 : w * 0.78;
       const gy = wide ? h * 0.56 : h * 0.8;
-      const globeDim = wide ? 1 : 0.55;
+      const globeDim = wide ? 1 : 0.7;
 
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
@@ -89,8 +89,8 @@ export default function DotField({ className }: { className?: string }) {
             // luz vindo do alto à esquerda
             const light = Math.max(0, -0.45 * dx - 0.5 * dy + 0.74 * z);
             const shade = 0.25 + 0.75 * light;
-            let a = land > 0.5 ? (0.62 + (land - 0.5) * 1.6) * shade : 0.1 + 0.22 * shade; // oceano: desenha o disco
-            if (d2 > 0.93) a = Math.max(a, 0.5); // contorno
+            let a = land > 0.5 ? (1.05 + (land - 0.5) * 1.6) * (0.35 + 0.65 * light) : 0.3 + 0.35 * shade; // oceano: desenha o disco
+            if (d2 > 0.93) a = Math.max(a, 0.75); // contorno
             base[i] = Math.min(1, a) * globeDim;
             size[i] = SIZE * (0.55 + 0.55 * z); // menor perto da borda: dá profundidade
             still[i] = 1; // o globo não "respira"
@@ -150,7 +150,7 @@ export default function DotField({ className }: { className?: string }) {
       for (let l = 1; l < LEVELS; l++) {
         const list = neutral[l];
         if (!list.length) continue;
-        ctx.fillStyle = `rgba(242,239,233,${(((l / LEVELS) ** 1.3) * 0.8).toFixed(3)})`;
+        ctx.fillStyle = `rgba(242,239,233,${(((l / LEVELS) ** 1.15) * 0.92).toFixed(3)})`;
         ctx.beginPath();
         for (let i = 0; i < list.length; i += 3) ctx.rect(list[i], list[i + 1], list[i + 2], list[i + 2]);
         ctx.fill();
