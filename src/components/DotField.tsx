@@ -90,12 +90,12 @@ export default function DotField({ className }: { className?: string }) {
       kind = new Uint8Array(cols * rows);
       ripple = new Float32Array(cols * rows);
 
-      // globo: grande e à direita no desktop, atrás do texto no celular
+      // globo: grande e à direita no desktop, no canto de cima no celular
       const wide = w >= 900;
-      const R = wide ? Math.min(h * 0.43, w * 0.28) : Math.min(w * 0.7, h * 0.36);
+      const R = wide ? Math.min(h * 0.43, w * 0.28) : Math.min(w * 0.44, h * 0.22);
       const gx = wide ? w * 0.76 : w * 0.8;
-      const gy = wide ? h * 0.5 : h * 0.8;
-      const globeDim = wide ? 1 : 0.75;
+      const gy = wide ? h * 0.5 : Math.max(R + 70, h * 0.2); // no celular: canto de cima, acima do título
+      const globeDim = 1;
       const sin0 = Math.sin(LAT0), cos0 = Math.cos(LAT0);
 
       for (let r = 0; r < rows; r++) {
