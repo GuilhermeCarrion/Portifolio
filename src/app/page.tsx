@@ -170,6 +170,11 @@ export default function Home() {
               <a className="btn btn--solid" href="#projetos">Ver projetos<ArrowIcon /></a>
               <a className="btn" href={`mailto:${EMAIL}`}><MailIcon size={16} />Falar comigo</a>
             </div>
+            {/* no celular o header não mostra as redes: ficam aqui, logo abaixo dos botões */}
+            <ul className="hero__social reveal" style={{ "--i": 4 } as React.CSSProperties} aria-label="Redes">
+              <li><a href={GITHUB} target="_blank" rel="noopener noreferrer"><GithubIcon size={16} />GitHub</a></li>
+              <li><a href={LINKEDIN} target="_blank" rel="noopener noreferrer"><LinkedinIcon size={16} />LinkedIn</a></li>
+            </ul>
           </div>
           <ul className="wrap facts reveal" style={{ "--i": 5 } as React.CSSProperties}>
             <li><b>3</b> sistemas próprios em produção</li>

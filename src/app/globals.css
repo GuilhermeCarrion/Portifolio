@@ -99,6 +99,19 @@ img { display: block; max-width: 100%; height: auto; }
 .line { display: block; }
 .lead { max-width: 56ch; color: var(--muted); font-size: clamp(17px, 1.5vw, 19px); }
 .hero .actions { margin-top: 36px; }
+.hero__social { display: none; }
+@media (max-width: 860px) {
+  .hero .actions { gap: 8px; }
+  .hero .actions .btn { flex: 1; justify-content: center; padding: 0 12px; }
+  .hero__social { display: flex; gap: 8px; margin-top: 8px; }
+  .hero__social li { flex: 1; }
+  .hero__social a {
+    display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px;
+    border: 1px solid var(--line-strong); border-radius: 10px; background: var(--bg); color: var(--ink); font-size: 15px; font-weight: 500;
+    transition: color .2s, border-color .2s;
+  }
+  .hero__social a:active, .hero__social a:hover { color: var(--ink); border-color: var(--line-strong); }
+}
 .facts { display: flex; flex-wrap: wrap; gap: 12px 40px; margin-top: auto; padding-top: 64px; color: var(--muted); font-size: 14px; }
 .facts b { color: var(--ink); font-weight: 600; margin-right: 4px; font-variant-numeric: tabular-nums; }
 
