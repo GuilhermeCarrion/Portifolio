@@ -66,6 +66,12 @@ export default function DotField({ className }: { className?: string }) {
     const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return;
 
+    // cor do Brasil no globo: --globe-accent no CSS (padrão: a cor do texto)
+    const accent = (() => {
+      const v = getComputedStyle(canvas).getPropertyValue("--globe-accent").trim();
+      const m = /^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(v);
+      return m ? m.slice(1).map((x) => parseInt(x, 16)) : LIT;
+    })();
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let w = 0, h = 0, cols = 0, rows = 0;
     let base = new Float32Array(0); // intensidade fixa de cada ponto (manchas e globo)
@@ -151,6 +157,7 @@ export default function DotField({ className }: { className?: string }) {
       const wave = reduce ? 0 : t * 0.35;
       const k = glow.k;
       const neutral: number[][] = Array.from({ length: LEVELS }, () => []);
+      const brazil: number[][] = Array.from({ length: LEVELS }, () => []);
       const lit: number[][] = Array.from({ length: LEVELS }, () => []);
 
       for (let r = 0; r < rows; r++) {
@@ -182,7 +189,7 @@ export default function DotField({ className }: { className?: string }) {
             lit[lvl].push(x - s / 2, y - s / 2, s);
           } else {
             const lvl = Math.min(LEVELS - 1, Math.floor(a * LEVELS));
-            if (lvl > 0) neutral[lvl].push(x - s / 2, y - s / 2, s);
+            if (lvl > 0) (kind[i] === 2 ? brazil : neutral)[lvl].push(x - s / 2, y - s / 2, s);
           }
         }
       }
@@ -191,6 +198,14 @@ export default function DotField({ className }: { className?: string }) {
         const list = neutral[l];
         if (!list.length) continue;
         ctx.fillStyle = `rgba(242,239,233,${(((l / LEVELS) ** 1.15) * 0.92).toFixed(3)})`;
+        ctx.beginPath();
+        for (let i = 0; i < list.length; i += 3) ctx.rect(list[i], list[i + 1], list[i + 2], list[i + 2]);
+        ctx.fill();
+      }
+      for (let l = 1; l < LEVELS; l++) {
+        const list = brazil[l];
+        if (!list.length) continue;
+        ctx.fillStyle = `rgba(${accent[0]},${accent[1]},${accent[2]},${(((l / LEVELS) ** 1.15) * 0.92).toFixed(3)})`;
         ctx.beginPath();
         for (let i = 0; i < list.length; i += 3) ctx.rect(list[i], list[i + 1], list[i + 2], list[i + 2]);
         ctx.fill();
