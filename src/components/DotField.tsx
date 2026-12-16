@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { BRAZIL, LAND } from "./earth";
 
 /*
   Campo de pontos em canvas 2D: uma grade de quadradinhos com um globo estático
-  à direita (a esfera é só o brilho e o tamanho dos pontos) e manchas discretas
-  em volta. Perto do cursor os pontos acendem e se afastam.
+  à direita, virado para a América do Sul (continentes reais, Natural Earth),
+  e manchas discretas em volta. O Brasil é o único trecho que se mexe: uma
+  onda lenta que sai do centro do país. Perto do cursor os pontos acendem.
 
   Desempenho:
   - pontos agrupados por intensidade: um fill() por nível, não um por ponto;
@@ -19,6 +21,27 @@ const SIZE = 3; // lado do ponto em repouso
 const RADIUS = 200; // alcance do cursor
 const LEVELS = 12; // níveis de intensidade (= quantidade de fill() por quadro)
 const LIT = [242, 239, 233]; // --ink: perto do cursor os pontos só acendem, sem cor
+
+// máscaras de bits do mapa (1 grau por célula), decodificadas uma vez
+const decode = (b64: string) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+let landBits: Uint8Array | null = null;
+let brBits: Uint8Array | null = null;
+const bit = (bits: Uint8Array, i: number) => (bits[i >> 3] >> (i & 7)) & 1;
+function isLand(lon: number, lat: number) {
+  landBits ??= decode(LAND);
+  const x = Math.min(359, Math.max(0, Math.floor(lon + 180)));
+  const y = Math.min(179, Math.max(0, Math.floor(90 - lat)));
+  return bit(landBits, y * 360 + x) === 1;
+}
+function isBrazil(lon: number, lat: number) {
+  brBits ??= decode(BRAZIL.bits);
+  const x = Math.floor(lon - BRAZIL.x0), y = Math.floor(BRAZIL.y0 - lat);
+  if (x < 0 || y < 0 || x >= BRAZIL.w || y >= BRAZIL.h) return false;
+  return bit(brBits, y * BRAZIL.w + x) === 1;
+}
+
+const RAD = Math.PI / 180;
+const LON0 = -50 * RAD, LAT0 = -14 * RAD; // centro do globo: o Brasil
 
 function hash(x: number, y: number) {
   const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
@@ -47,7 +70,8 @@ export default function DotField({ className }: { className?: string }) {
     let w = 0, h = 0, cols = 0, rows = 0;
     let base = new Float32Array(0); // intensidade fixa de cada ponto (manchas e globo)
     let size = new Float32Array(0); // lado de cada ponto em repouso
-    let still = new Uint8Array(0); // 1 = ponto do globo, fica parado
+    let kind = new Uint8Array(0); // 0 = fundo (respira), 1 = globo (parado), 2 = Brasil (onda)
+    let ripple = new Float32Array(0); // distância de cada ponto do Brasil até o centro da onda
     const pointer = { x: -9999, y: -9999, active: false };
     const glow = { x: -9999, y: -9999, k: 0 }; // segue o cursor com suavização
     let raf = 0, visible = true, last = 0, t = 0;
@@ -63,14 +87,16 @@ export default function DotField({ className }: { className?: string }) {
       rows = Math.ceil(h / GAP) + 1;
       base = new Float32Array(cols * rows);
       size = new Float32Array(cols * rows).fill(SIZE);
-      still = new Uint8Array(cols * rows);
+      kind = new Uint8Array(cols * rows);
+      ripple = new Float32Array(cols * rows);
 
-      // globo: esfera vista de frente, à direita no desktop e atrás do texto no celular
+      // globo: grande e à direita no desktop, atrás do texto no celular
       const wide = w >= 900;
-      const R = wide ? Math.min(h * 0.36, w * 0.24) : Math.min(w * 0.62, h * 0.34);
-      const gx = wide ? w * 0.76 : w * 0.78;
-      const gy = wide ? h * 0.56 : h * 0.8;
-      const globeDim = wide ? 1 : 0.7;
+      const R = wide ? Math.min(h * 0.43, w * 0.28) : Math.min(w * 0.7, h * 0.36);
+      const gx = wide ? w * 0.76 : w * 0.8;
+      const gy = wide ? h * 0.5 : h * 0.8;
+      const globeDim = wide ? 1 : 0.75;
+      const sin0 = Math.sin(LAT0), cos0 = Math.cos(LAT0);
 
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
@@ -82,24 +108,37 @@ export default function DotField({ className }: { className?: string }) {
 
           if (d2 < 1) {
             const z = Math.sqrt(1 - d2);
-            const lat = Math.asin(-dy); // -pi/2..pi/2
-            const lon = Math.atan2(dx, z) + 0.6; // gira o mapa só uma vez, na montagem
-            // "continentes" em coordenadas da esfera: o ruído curva junto com o globo
-            const land = noise(lon * 2.6 + 9, lat * 2.6 + 3) * 0.7 + noise(lon * 6 + 2, lat * 6) * 0.3;
+            // projeção ortográfica inversa: do ponto na tela para lon/lat
+            const rho = Math.sqrt(d2), cc = Math.asin(rho), sc = Math.sin(cc), ccos = Math.cos(cc);
+            const up = -dy;
+            const lat = rho ? Math.asin(ccos * sin0 + (up * sc * cos0) / rho) : LAT0;
+            const lon = LON0 + Math.atan2(dx * sc, rho * ccos * cos0 - up * sc * sin0);
+            const lonD = ((lon / RAD + 540) % 360) - 180, latD = lat / RAD;
             // luz vindo do alto à esquerda
-            const light = Math.max(0, -0.45 * dx - 0.5 * dy + 0.74 * z);
-            const shade = 0.25 + 0.75 * light;
-            let a = land > 0.5 ? (1.05 + (land - 0.5) * 1.6) * (0.35 + 0.65 * light) : 0.3 + 0.35 * shade; // oceano: desenha o disco
-            if (d2 > 0.93) a = Math.max(a, 0.75); // contorno
+            const light = Math.max(0, -0.4 * dx - 0.45 * dy + 0.8 * z);
+            let a: number;
+            if (isBrazil(lonD, latD)) {
+              a = 1;
+              kind[i] = 2;
+              size[i] = SIZE * (1.05 + 0.45 * z);
+              ripple[i] = Math.hypot(lonD + 50, latD + 12);
+            } else if (isLand(lonD, latD)) {
+              a = 0.5 + 0.32 * light;
+              kind[i] = 1;
+              size[i] = SIZE * (0.85 + 0.45 * z);
+            } else {
+              a = 0.24 + 0.16 * light; // oceano: pontos menores, desenham a esfera
+              kind[i] = 1;
+              size[i] = SIZE * (0.55 + 0.3 * z);
+            }
+            if (d2 > 0.93) a = Math.max(a, 0.5); // contorno
             base[i] = Math.min(1, a) * globeDim;
-            size[i] = SIZE * (0.55 + 0.55 * z); // menor perto da borda: dá profundidade
-            still[i] = 1; // o globo não "respira"
           } else {
             const n = noise(c * 0.065, r * 0.08) * 0.75 + noise(c * 0.2 + 40, r * 0.2) * 0.25;
             // fora do globo o campo fica mais discreto, para o globo ser o assunto
             const fade = Math.min(1, (Math.sqrt(d2) - 1) * 0.6);
             const a = n > 0.52 ? 0.5 + (n - 0.52) * 2.2 : 0.12;
-            base[i] = a * (0.22 + 0.4 * fade);
+            base[i] = a * (0.2 + 0.36 * fade);
           }
         }
       }
@@ -120,8 +159,9 @@ export default function DotField({ className }: { className?: string }) {
           let y = r * GAP;
           const i = r * cols + c;
           let a = base[i];
-          // onda lenta na diagonal: o campo "respira" sem distrair (o globo não)
-          if (!still[i]) a *= 0.8 + 0.2 * Math.sin((c + r) * 0.18 - wave);
+          // onda lenta na diagonal no fundo; no Brasil, uma onda que sai do centro
+          if (kind[i] === 0) a *= 0.8 + 0.2 * Math.sin((c + r) * 0.18 - wave);
+          else if (kind[i] === 2) a *= 0.8 + 0.2 * Math.sin(ripple[i] * 0.32 - wave * 4);
 
           let near = 0;
           if (k > 0.01) {
