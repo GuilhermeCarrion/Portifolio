@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Project } from "@/content/projetos";
 import { ArrowIcon } from "./Icons";
 import { TechIcon, tech } from "./TechIcons";
@@ -20,6 +20,9 @@ export default function ProjectDialog({ projects }: { projects: Project[] }) {
   const [id, setId] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("mudou");
   const [slide, setSlide] = useState(0);
+  // espelho do slide para os efeitos lerem sem depender dele
+  const slideRef = useRef(0);
+  const idRef = useRef<string | null>(null);
   const project = projects.find((p) => p.id === id) ?? null;
 
   // o hash manda: abrir pelo card, pelo link direto ou voltar no histórico
@@ -27,7 +30,15 @@ export default function ProjectDialog({ projects }: { projects: Project[] }) {
     const ids = new Set(projects.map((p) => p.id));
     const sync = () => {
       const h = decodeURIComponent(location.hash.slice(1));
-      setId(ids.has(h) ? h : null);
+      const next = ids.has(h) ? h : null;
+      // outro projeto (ex.: link com hash com o modal aberto) começa do início
+      if (next !== idRef.current) {
+        idRef.current = next;
+        slideRef.current = 0;
+        setSlide(0);
+        setTab("mudou");
+      }
+      setId(next);
     };
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -62,6 +73,13 @@ export default function ProjectDialog({ projects }: { projects: Project[] }) {
     }
   }, [id]);
 
+  // A galeria é desmontada ao trocar de aba ou de projeto. Ao voltar, ela
+  // nasce no início, então reposiciona no slide que o contador mostra.
+  useLayoutEffect(() => {
+    const g = galleryRef.current;
+    if (g && tab === "mudou") g.scrollTo({ left: slideRef.current * g.clientWidth, behavior: "instant" });
+  }, [tab, id]);
+
   const close = useCallback(() => {
     if (history.state?.dialog) history.back();
     else {
@@ -77,7 +95,9 @@ export default function ProjectDialog({ projects }: { projects: Project[] }) {
   };
   const onScroll = () => {
     const g = galleryRef.current;
-    if (g) setSlide(Math.round(g.scrollLeft / g.clientWidth));
+    if (!g) return;
+    slideRef.current = Math.round(g.scrollLeft / g.clientWidth);
+    setSlide(slideRef.current);
   };
 
   return (
@@ -128,7 +148,7 @@ export default function ProjectDialog({ projects }: { projects: Project[] }) {
             <div className="pd__body" role="tabpanel" id="pd-panel-mudou" aria-labelledby="pd-tab-mudou">
               {project.gallery.length > 0 ? (
                 <div className="gallery">
-                  <div className="gallery__track" ref={galleryRef} onScroll={onScroll} tabIndex={0} aria-label="Imagens do projeto">
+                  <div key={project.id} className="gallery__track" ref={galleryRef} onScroll={onScroll} tabIndex={0} aria-label="Imagens do projeto">
                     {project.gallery.map((s, i) => (
                       <figure key={s.src} className="gallery__item" aria-label={`${i + 1} de ${project.gallery.length}`}>
                         <Image src={s.src} width={s.w} height={s.h} alt={s.alt} sizes="(max-width: 860px) 100vw, 960px" />
