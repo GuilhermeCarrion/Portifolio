@@ -172,8 +172,8 @@ export const experiments: { name: string; text: string; href: string }[] = [
 ];
 
 export const areas: { title: string; text: string; proof: string }[] = [
-  { title: "Sites e catálogos", text: "Um site que mostra seus produtos e recebe pedido direto no WhatsApp.", proof: "saintsmoke" },
   { title: "Sistemas sob medida", text: "Agenda, clientes e cobrança num lugar só, do jeito que o seu negócio funciona.", proof: "moven" },
-  { title: "Automação e IA", text: "Lembrete, confirmação e atendimento que acontecem sem ninguém apertar botão.", proof: "clinica-vetta" },
+  { title: "Sites e catálogos", text: "Um site que mostra seus produtos e recebe pedido direto no WhatsApp.", proof: "saintsmoke" },
   { title: "Organização e gestão", text: "Tarefas, horas e relatórios sem retrabalho.", proof: "devlog" },
+  { title: "Automação e IA", text: "Lembrete, confirmação e atendimento que acontecem sem ninguém apertar botão.", proof: "clinica-vetta" },
 ];
